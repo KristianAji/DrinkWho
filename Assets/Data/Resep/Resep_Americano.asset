@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_Americano
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Americano
+  gambarMinuman: {fileID: 21300000, guid: 0c741ef55fd3aa1409f316e414f06c01, type: 3}
+  gradeKesehatan: 1
+  bahanWajib:
+  - {fileID: 11400000, guid: f8adb5550abc97b43967a8a3b57a669f, type: 2}
+  - {fileID: 11400000, guid: e264ac3b5e31be44599e31c56a93ce13, type: 2}
+  - {fileID: 11400000, guid: 7ee350472c8b4d542a672962754aec28, type: 2}
+  hintMudah: Kopi espresso yang diencerkan air dan es batu, dingin segar tanpa manis.
+  hintSedang: Ngantuk banget kerja lembur. Mau kopi hitam dingin gaya Amerika, air dan es saja.
+  hintSulit: Kopi pekat disiram air dingin dan bongkahan es, pahit aromatik pembangkit fokus tanpa susu.
+  manfaatKesehatan: Kopi hitam rendah kalori kaya antioksidan klorogenat untuk membakar lemak dan meningkatkan konsentrasi.

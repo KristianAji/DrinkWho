@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_StrawberrySmoothie
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Strawberry Smoothie
+  gambarMinuman: {fileID: 21300000, guid: e94588f1321b8fa419d7ee523a1036d6, type: 3}
+  gradeKesehatan: 0
+  bahanWajib:
+  - {fileID: 11400000, guid: 72c01c333828a1e4a975ce25b4954b51, type: 2}
+  - {fileID: 11400000, guid: de0b72d6bc1bef44fb8074b2d7bad959, type: 2}
+  - {fileID: 11400000, guid: 7ee350472c8b4d542a672962754aec28, type: 2}
+  hintMudah: Mau minuman berry merah dingin yang asam manis kental dari yogurt!
+  hintSedang: Aku suka buah berry berbintik kecil ini. Tolong campur dengan yogurt dingin segar ya.
+  hintSulit: Buah merah berbintik asam segar dihancurkan bersama yogurt beku, teksturnya kental menggoda.
+  manfaatKesehatan: Kaya antioksidan antosianin dan kalsium probiotik yogurt untuk menjaga kesehatan kulit dan jantung.

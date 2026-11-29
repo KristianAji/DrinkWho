@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_BrownSugarBobaMilk
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Brown Sugar Boba Milk
+  gambarMinuman: {fileID: 21300000, guid: 4ed498c3c7935aa4fbf230005ba232dd, type: 3}
+  gradeKesehatan: 3
+  bahanWajib:
+  - {fileID: 11400000, guid: cb2ca0eddffa6c049b90167ff2895ffb, type: 2}
+  - {fileID: 11400000, guid: 8445941c4490b46488866d2470476607, type: 2}
+  - {fileID: 11400000, guid: 58728069a9fab25469ed4edc623cca1d, type: 2}
+  hintMudah: Susu murni segar dengan lumuran gula aren hangat dan boba kenyal!
+  hintSedang: Mau minuman boba tanpa teh, hanya susu putih gurih dan lumuran gula aren legit kenyal.
+  hintSulit: Susu putih polos diberi bola tapioka kenyal yang dimasak dalam karamel nira pekat kecokelatan.
+  manfaatKesehatan: Tinggi kalori dan lonjakan glukosa dari sirup gula aren kental dan mutiara tapioka. Konsumsi sebagai camilan rekreasi.

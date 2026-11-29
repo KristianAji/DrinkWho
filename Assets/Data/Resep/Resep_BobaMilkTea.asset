@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_BobaMilkTea
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Boba Milk Tea
+  gambarMinuman: {fileID: 21300000, guid: 2032c2b135035e54ab04f8de9c79a57f, type: 3}
+  gradeKesehatan: 3
+  bahanWajib:
+  - {fileID: 11400000, guid: 26fe135dd081a41479bf294cc87030ee, type: 2}
+  - {fileID: 11400000, guid: cb2ca0eddffa6c049b90167ff2895ffb, type: 2}
+  - {fileID: 11400000, guid: 8445941c4490b46488866d2470476607, type: 2}
+  - {fileID: 11400000, guid: fa05c3ec2155ef34a8bd1203eb22db25, type: 2}
+  hintMudah: Teh susu manis yang ada mutiara boba kenyal hitam buat dikunyah!
+  hintSedang: Teh susu manis dingin, tapi aku mau ada bulatan tapioka kenyal di dalamnya.
+  hintSulit: Dasarnya teh, ditambah susu dan gula, lalu ada bola-bola hitam kenyal karbohidrat di dasar gelas.
+  manfaatKesehatan: Teh dan susu memberi kalsium, tetapi butiran boba tapioka dan gula membuatnya tinggi kalori. Batasi konsumsi.

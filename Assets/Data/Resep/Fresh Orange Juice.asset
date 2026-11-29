@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Fresh Orange Juice
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Fresh Orange Juice
+  gambarMinuman: {fileID: 21300000, guid: 7d2f545ef28030b449ceeb4c5111ff05, type: 3}
+  gradeKesehatan: 0
+  bahanWajib:
+  - {fileID: 11400000, guid: cef4d79881ff460438d80acd0dede5ae, type: 2}
+  - {fileID: 11400000, guid: 7ee350472c8b4d542a672962754aec28, type: 2}
+  hintMudah: Aku butuh vitamin C murni dan dingin, tanpa susu ya!
+  hintSedang: Besok ada ujian penting. Tolong buatkan sari jeruk dingin alami tanpa gula.
+  hintSulit: Cairan oranye asam-manis segar langsung dari buahnya, dingin berkeringat di gelas tanpa gula pasir.
+  manfaatKesehatan: Jeruk murni kaya Vitamin C dan antioksidan untuk daya tahan tubuh, disajikan dingin tanpa tambahan pemanis.

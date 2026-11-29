@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_AvocadoCoffee
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Avocado Coffee
+  gambarMinuman: {fileID: 21300000, guid: 35c5a5b37b99f614aa91f21c9f410a01, type: 3}
+  gradeKesehatan: 1
+  bahanWajib:
+  - {fileID: 11400000, guid: b4cf91e57f2bc7b438c70d3162f62a62, type: 2}
+  - {fileID: 11400000, guid: f8adb5550abc97b43967a8a3b57a669f, type: 2}
+  - {fileID: 11400000, guid: cb2ca0eddffa6c049b90167ff2895ffb, type: 2}
+  hintMudah: Jus alpukat creamy dipadu kopi dan susu segar, rasanya mewah!
+  hintSedang: Mau minuman kental buah berlemak baik hijau dipadu seduhan kopi harum dan susu.
+  hintSulit: Buah hijau mentega bertekstur lembut disiram kopi pahit dan gurihnya susu putih segar.
+  manfaatKesehatan: Alpukat memberi asam lemak tak jenuh tunggal yang baik untuk kolesterol dan jantung dipadu kafein kopi.

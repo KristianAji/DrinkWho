@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_CaramelMacchiato
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Caramel Macchiato
+  gambarMinuman: {fileID: 21300000, guid: 7ff69f5930b3ff841bb0be4c31a05309, type: 3}
+  gradeKesehatan: 4
+  bahanWajib:
+  - {fileID: 11400000, guid: f8adb5550abc97b43967a8a3b57a669f, type: 2}
+  - {fileID: 11400000, guid: cb2ca0eddffa6c049b90167ff2895ffb, type: 2}
+  - {fileID: 11400000, guid: 7cee0be98cff6ea45b27998c7bfb579b, type: 2}
+  - {fileID: 11400000, guid: 5b1bdee5ebcbc2646990351aa7ca3926, type: 2}
+  hintMudah: Mau kopi yang manis banget, ada sirup karamel dan tumpukan krim kocok di atasnya!
+  hintSedang: Aku mau kopi tapi tidak mau pahit. Pakai susu, saus karamel manis, dan krim kocok tebal.
+  hintSulit: Kopi dan susu berlapis saus gula gosong, ditutup gunungan krim kocok tinggi lemak.
+  manfaatKesehatan: Sangat tinggi kalori, gula sederhana, dan lemak jenuh dari whipping cream serta sirup karamel pekat.

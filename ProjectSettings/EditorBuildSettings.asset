@@ -6,7 +6,26 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
+    path: Assets/Scenes/Splash.unity
+    guid: d5732768d1ba00d48bcd223f5fd90a2d
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 97aa1801768589f49a16b0dcb35091c0
+  - enabled: 1
+    path: Assets/Scenes/Intro.unity
+    guid: fcecad493578fd341bf31b4a97d21332
+  - enabled: 1
+    path: Assets/Scenes/Kasir.unity
+    guid: 04b4b52100e5eb147832b65223899f20
+  - enabled: 1
+    path: Assets/Scenes/Dapur.unity
+    guid: 70537b62ec8b8554e99a6eaec874d4b8
+  - enabled: 1
+    path: Assets/Scenes/Rekap.unity
+    guid: d0873090a5e74c5479aad06dd1d8cf3b
+  - enabled: 0
+    path: Assets/Scenes/Game.unity
+    guid: dee9ee8b339d11d4194fd228abdecf51
   m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

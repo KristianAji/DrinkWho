@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_MatchaLatte
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Matcha Latte
+  gambarMinuman: {fileID: 21300000, guid: 6f38373ef29d37a4aa22a7cc3f6306e9, type: 3}
+  gradeKesehatan: 2
+  bahanWajib:
+  - {fileID: 11400000, guid: c5a16a305eaee0a45aa34e28f4533569, type: 2}
+  - {fileID: 11400000, guid: cb2ca0eddffa6c049b90167ff2895ffb, type: 2}
+  - {fileID: 11400000, guid: fa05c3ec2155ef34a8bd1203eb22db25, type: 2}
+  hintMudah: Matcha latte manis hangat pakai susu segar dan gula pasir.
+  hintSedang: Mau minuman teh hijau creamy gaya kafe kekinian yang manis gula tebu.
+  hintSulit: Bubuk daun giok Jepang diaduk bersama susu panas dan sesendok gula tebu manis gurih.
+  manfaatKesehatan: Teh hijau matcha memberi antioksidan, namun gula pasir tambahan menambah kalori harian.

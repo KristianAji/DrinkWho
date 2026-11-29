@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_HoneyMatchaLatte
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Honey Matcha Latte
+  gambarMinuman: {fileID: 21300000, guid: 36c13834165bf7f41b9dd4caf80ef866, type: 3}
+  gradeKesehatan: 1
+  bahanWajib:
+  - {fileID: 11400000, guid: c5a16a305eaee0a45aa34e28f4533569, type: 2}
+  - {fileID: 11400000, guid: cb2ca0eddffa6c049b90167ff2895ffb, type: 2}
+  - {fileID: 11400000, guid: 65f4226c418dd3f4c9cc0385c9c8d98f, type: 2}
+  hintMudah: Aku suka yang warnanya hijau, creamy susu, dan manis madu.
+  hintSedang: Aku mau yang menenangkan tapi tetap bikin fokus. Teh hijau Jepang pakai susu dan madu lebah.
+  hintSulit: Bubuk hijau pekat berpadu putih susu sapi, rasa manisnya murni dari lebah tanpa kristal tebu.
+  manfaatKesehatan: Matcha kaya L-theanine untuk fokus tenang, dipadu kalsium susu dan pemanis alami madu murni.
