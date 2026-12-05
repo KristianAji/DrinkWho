@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_BananaChocoOat
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Banana Choco Oat
+  gambarMinuman: {fileID: 8332665780968081457, guid: b9099f5c77996594e838c1a2751e88d7, type: 3}
+  gradeKesehatan: 1
+  bahanWajib:
+  - {fileID: 11400000, guid: c26e49c9a8c57504aa094a65ec6d9eb3, type: 2}
+  - {fileID: 11400000, guid: 9f1ffe2add0a1f4419c202a809cf36df, type: 2}
+  - {fileID: 11400000, guid: 949bef1570371374cbb8326260a3faf8, type: 2}
+  - {fileID: 11400000, guid: 7ee350472c8b4d542a672962754aec28, type: 2}
+  hintMudah: Buatkan minuman dingin rasa pisang coklat pakai susu oat dan es.
+  hintSedang: Aku belum sarapan! Tolong buatkan campuran buah kuning manis, kakao, dan susu gandum dingin.
+  hintSulit: 'Sarapan dalam gelas: buah kuning lembut berpadu kakao dan susu nabati gandum yang dingin.'
+  manfaatKesehatan: Pisang kaya kalium untuk energi, dipadukan dengan serat susu oat dan antioksidan kakao.

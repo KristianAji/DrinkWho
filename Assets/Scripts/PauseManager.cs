@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -22,11 +23,37 @@ public class PauseManager : MonoBehaviour
             if (panelPause != null && panelPause.activeSelf)
             {
                 Lanjutkan();
+                return;
             }
-            else
+
+            // Tutup panel BukuResep / TechTree terlebih dahulu jika sedang terbuka
+            if (BukuResep.Instance != null &&
+                BukuResep.Instance.panelBuku != null &&
+                BukuResep.Instance.panelBuku.activeSelf)
             {
-                BukaPause();
+                BukuResep.Instance.Tutup();
+                return;
             }
+
+            if (TechTreeUI.Instance != null &&
+                TechTreeUI.Instance.panelTechTree != null &&
+                TechTreeUI.Instance.panelTechTree.activeSelf)
+            {
+                TechTreeUI.Instance.Tutup();
+                return;
+            }
+
+            if (TugasUI.Instance != null && TugasUI.Instance.SedangTerbuka)
+            {
+                TugasUI.Instance.TutupModal();
+                return;
+            }
+
+            // Jangan buka Pause saat berada di layar Rekap / Game Over
+            if (GameManager.Instance != null && GameManager.Instance.SedangDiRekap)
+                return;
+
+            BukaPause();
         }
     }
 
@@ -49,6 +76,13 @@ public class PauseManager : MonoBehaviour
         Time.timeScale = 0f; // Menghentikan timer dan pergerakan game
         if (panelPause != null)
         {
+            var c = panelPause.GetComponent<Canvas>();
+            if (c == null) c = panelPause.AddComponent<Canvas>();
+            c.overrideSorting = true;
+            c.sortingOrder = 100;
+            if (panelPause.GetComponent<GraphicRaycaster>() == null)
+                panelPause.AddComponent<GraphicRaycaster>();
+
             panelPause.transform.SetAsLastSibling();
             panelPause.SetActive(true);
         }
@@ -67,7 +101,8 @@ public class PauseManager : MonoBehaviour
         bool techTreeMasihBuka = TechTreeUI.Instance != null &&
                                  TechTreeUI.Instance.panelTechTree != null &&
                                  TechTreeUI.Instance.panelTechTree.activeSelf;
-        Time.timeScale = (bukuMasihBuka || techTreeMasihBuka) ? 0f : 1f;
+        bool tugasMasihBuka = TugasUI.Instance != null && TugasUI.Instance.SedangTerbuka;
+        Time.timeScale = (bukuMasihBuka || techTreeMasihBuka || tugasMasihBuka) ? 0f : 1f;
     }
 
     public void KeMenuUtama()
@@ -75,6 +110,7 @@ public class PauseManager : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.PutarSuaraKlik();
         if (BukuResep.Instance != null) BukuResep.Instance.Tutup();
         if (TechTreeUI.Instance != null) TechTreeUI.Instance.Tutup();
+        if (TugasUI.Instance != null && TugasUI.Instance.SedangTerbuka) TugasUI.Instance.TutupModal();
         Time.timeScale = 1f; // Pastikan waktu normal sebelum pindah scene
         SceneManager.LoadScene("MainMenu");
     }

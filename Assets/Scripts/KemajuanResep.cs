@@ -9,11 +9,24 @@ using UnityEngine;
 public static class KemajuanResep
 {
     const string Awalan = "DW_resep_";
+    const string AwalanDaftarKunci = "DW_resep_daftar_s";
 
     static string Kunci(ResepData r, int slot = -1)
     {
         if (slot < 1) slot = SaveSystem.SlotAktif;
         return $"{Awalan}s{slot}_{r.namaMinuman}";
+    }
+
+    static void DaftarkanKunciResep(string namaMinuman, int slot)
+    {
+        if (string.IsNullOrEmpty(namaMinuman)) return;
+        string keyDaftar = AwalanDaftarKunci + slot;
+        string isi = PlayerPrefs.GetString(keyDaftar, "");
+        var daftar = new HashSet<string>(isi.Split(new[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries));
+        if (daftar.Add(namaMinuman))
+        {
+            PlayerPrefs.SetString(keyDaftar, string.Join("|", daftar));
+        }
     }
 
     public static int BintangDariGrade(char grade)
@@ -43,6 +56,7 @@ public static class KemajuanResep
         {
             int nilaiLama = PlayerPrefs.GetInt(Awalan + r.namaMinuman, 0);
             PlayerPrefs.SetInt(keyBaru, nilaiLama);
+            DaftarkanKunciResep(r.namaMinuman, slot);
             return nilaiLama;
         }
 
@@ -62,7 +76,9 @@ public static class KemajuanResep
         int bintang = BintangDariGrade(grade);
         if (bintang <= Bintang(r)) return;
 
-        PlayerPrefs.SetInt(Kunci(r), bintang);
+        int slot = SaveSystem.SlotAktif;
+        PlayerPrefs.SetInt(Kunci(r, slot), bintang);
+        DaftarkanKunciResep(r.namaMinuman, slot);
         PlayerPrefs.Save();
     }
 
@@ -76,6 +92,22 @@ public static class KemajuanResep
     /// </summary>
     public static void HapusSemuaResepSlot(int slot)
     {
+        // 1. Hapus berdasarkan daftar nama resep yang tercatat di PlayerPrefs
+        //    (tetap bekerja meski aset ResepData belum dimuat di scene MainMenu)
+        string keyDaftar = AwalanDaftarKunci + slot;
+        string isi = PlayerPrefs.GetString(keyDaftar, "");
+        if (!string.IsNullOrEmpty(isi))
+        {
+            foreach (var nama in isi.Split(new[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                PlayerPrefs.DeleteKey($"{Awalan}s{slot}_{nama}");
+                if (slot == 1)
+                    PlayerPrefs.DeleteKey(Awalan + nama);
+            }
+        }
+        PlayerPrefs.DeleteKey(keyDaftar);
+
+        // 2. Sapu bersih juga dari ResepData yang sedang termuat di memori
         var semua = Resources.FindObjectsOfTypeAll<ResepData>();
         if (semua != null)
         {

@@ -117,6 +117,13 @@ public class GameManager : MonoBehaviour
     [Tooltip("Jika dicentang, permainan berjalan tanpa batas hari (tetap bisa kalah jika reputasi/kesehatan 0 atau gagal target 3x).")]
     public bool modeEndless = true;
 
+    [Header("Bintang Toko & Menang (5 Bintang)")]
+    [Tooltip("Nilai minimal Kesehatan & Reputasi toko agar mencapai 5 bintang penuh dan memicu kondisi menang.")]
+    public float batasMenangBintang5 = 75f;
+    public Sprite spriteBintangPenuh;
+    public Sprite spriteBintangKosong;
+    public Image[] ikonBintangToko;
+
     [Header("Upgrade Kedai")]
     [Tooltip("Apakah pemain sudah membeli upgrade timer ekstra +5 detik?")]
     public bool punyaUpgradeTimer = false;
@@ -178,6 +185,7 @@ public class GameManager : MonoBehaviour
     AsyncOperation dapurLoadOp;   // Untuk menunda unload bila scene Dapur belum selesai dimuat
     bool sedangDiRekap;           // True selama layar rekap tampil (syarat beli upgrade)
     bool dinkesSudahDatang;       // Petugas Dinkes hanya muncul SEKALI di hari terakhir
+    bool sudahMenangEndless;      // True setelah mencapai 5 bintang di mode endless
     // Data rekap terakhir, dipakai untuk menyegarkan teks rekap setelah beli upgrade
     string rekapAwalan = "";
     string rekapStatus = "";
@@ -190,9 +198,23 @@ public class GameManager : MonoBehaviour
     string pendingTombolRekap;
 
     int JumlahHari { get { return targetPelanggan.Length; } }
+    public int HariSaatIni => hariKe;
     public int UangSaatIni => uang;
     public int LevelSaatIni => level;
     public int ExpSaatIni => exp;
+    public bool SedangDiRekap => sedangDiRekap;
+    public float ProgresTimerPelanggan
+    {
+        get
+        {
+            float total = punyaUpgradeTimer ? (waktuMaks + 5f) : waktuMaks;
+            return total > 0f ? Mathf.Clamp01(sisaWaktu / total) : 0f;
+        }
+    }
+    public float SisaWaktuPelanggan => sisaWaktu;
+    public bool AdaPelangganMenunggu => pelangganMenunggu;
+    public Sprite SpritePelangganAktif => gambarPelanggan != null ? gambarPelanggan.sprite : null;
+    public bool ApakahBahanDipilih(BahanData b) => b != null && dipilih.Contains(b);
 
     public int ExpUntukLevelBerikutnya(int lvl)
     {
@@ -214,6 +236,8 @@ public class GameManager : MonoBehaviour
         }
         Instance = this;
         Time.timeScale = 1f; // Menjamin game selalu berjalan normal setiap kali scene dimulai
+
+        if (GetComponent<TugasManager>() == null) gameObject.AddComponent<TugasManager>();
 
         if (panelHUD == null)
         {
@@ -311,9 +335,13 @@ public class GameManager : MonoBehaviour
         exp = 0;
         uang = 0;
         punyaUpgradeTimer = false;
+        sudahMenangEndless = false;
 
         if (BahanManager.Instance != null)
             BahanManager.Instance.ResetKeAwal();
+
+        if (TugasManager.Instance != null)
+            TugasManager.Instance.ResetKeAwal();
 
         UpdateBar();
 
@@ -336,9 +364,13 @@ public class GameManager : MonoBehaviour
         exp = Mathf.Max(0, d.exp);
         uang = d.uang;
         punyaUpgradeTimer = d.upgradeTimer;
+        sudahMenangEndless = d.sudahMenangEndless;
 
         if (BahanManager.Instance != null)
-            BahanManager.Instance.MuatDariSave(d.bahanDibeli);
+            BahanManager.Instance.MuatDariSave(d.bahanDibeli, d.stokBahan);
+
+        if (TugasManager.Instance != null)
+            TugasManager.Instance.MuatDariSave(d);
 
         UpdateBar();
 
@@ -351,7 +383,7 @@ public class GameManager : MonoBehaviour
     // Catatan: bintang Buku Resep disimpan sendiri oleh KemajuanResep (PlayerPrefs).
     void SimpanProgres()
     {
-        SaveSystem.Simpan(new DataSimpan
+        var data = new DataSimpan
         {
             hariKe = hariKe,
             kesehatan = kesehatan,
@@ -364,12 +396,22 @@ public class GameManager : MonoBehaviour
             upgradeTimer = punyaUpgradeTimer,
             bahanDibeli = BahanManager.Instance != null
                 ? BahanManager.Instance.EksporUntukSave()
-                : new System.Collections.Generic.List<string>()
-        });
+                : new System.Collections.Generic.List<string>(),
+            stokBahan = BahanManager.Instance != null
+                ? BahanManager.Instance.EksporStokUntukSave()
+                : new System.Collections.Generic.List<EntriStokBahan>(),
+            sudahMenangEndless = sudahMenangEndless
+        };
+        if (TugasManager.Instance != null)
+            TugasManager.Instance.EksporKeSave(data);
+        SaveSystem.Simpan(data);
     }
 
     void MulaiHari()
     {
+        if (TugasManager.Instance != null)
+            TugasManager.Instance.MulaiHariBaru(hariKe);
+
         SimpanProgres();
 
         int idx = Mathf.Clamp(hariKe - 1, 0, targetPelanggan.Length - 1);
@@ -409,8 +451,12 @@ public class GameManager : MonoBehaviour
             if (timerHariBerjalan >= durasiHariDetik)
             {
                 hariSedangBerjalan = false;
-                CancelInvoke(nameof(LanjutSetelahPelanggan));
-                AkhiriHari();
+                // Jika kartu hasil pelanggan terakhir sedang tampil atau pemain sedang meracik di Dapur,
+                // tunggu selesai dulu sebelum menutup hari secara otomatis.
+                if (!IsInvoking(nameof(LanjutSetelahPelanggan)) && !sedangMemprosesPesanan)
+                {
+                    AkhiriHari();
+                }
                 return;
             }
         }
@@ -475,12 +521,20 @@ public class GameManager : MonoBehaviour
         UpdateHUD();
     }
 
-    // Pilih resep acak yang bahannya sudah dimiliki, hindari resep yang sama persis dengan pelanggan sebelumnya
+    // Pilih resep acak yang bahannya sudah dimiliki dan ada stoknya, hindari resep yang sama persis dengan pelanggan sebelumnya
     ResepData PilihResepBaru()
     {
-        List<ResepData> kandidat = (BahanManager.Instance != null)
-            ? BahanManager.Instance.AmbilResepTersedia(semuaResep)
-            : semuaResep;
+        List<ResepData> kandidat = null;
+        if (BahanManager.Instance != null)
+        {
+            kandidat = BahanManager.Instance.AmbilResepAdaStok(semuaResep);
+            if (kandidat == null || kandidat.Count == 0)
+                kandidat = BahanManager.Instance.AmbilResepTersedia(semuaResep);
+        }
+        else
+        {
+            kandidat = semuaResep;
+        }
 
         if (kandidat == null || kandidat.Count == 0)
             kandidat = semuaResep;
@@ -562,6 +616,30 @@ public class GameManager : MonoBehaviour
     public void TerimaPesanan()
     {
         if (!pelangganMenunggu || sedangMemprosesPesanan) return;
+
+        // Jika bahan pesanan ada yang habis, ingatkan pemain untuk restock dulu di menu Bahan (mencegah terjebak di Dapur)
+        if (BahanManager.Instance != null && resepAktif != null && !BahanManager.Instance.ApakahResepAdaStok(resepAktif))
+        {
+            var habis = new List<string>();
+            if (resepAktif.bahanWajib != null)
+            {
+                foreach (var b in resepAktif.bahanWajib)
+                {
+                    if (b != null && !BahanManager.Instance.AdaStok(b))
+                    {
+                        string n = b.id.Replace('_', ' ');
+                        if (!habis.Contains(n)) habis.Add(n);
+                    }
+                }
+            }
+            if (habis.Count > 0)
+            {
+                if (AudioManager.Instance != null) AudioManager.Instance.PutarSuaraKlik();
+                TampilkanNotifStok(habis, null);
+                return;
+            }
+        }
+
         sedangMemprosesPesanan = true;
 
         if (AudioManager.Instance != null) AudioManager.Instance.PutarSuaraKlik();
@@ -603,7 +681,7 @@ public class GameManager : MonoBehaviour
     public void PilihBahan(BahanData b)
     {
         if (!pelangganMenunggu || b == null) return;
-        if (BahanManager.Instance != null && !BahanManager.Instance.SudahDibeli(b)) return;
+        if (BahanManager.Instance != null && !BahanManager.Instance.AdaStok(b)) return;
         if (dipilih.Contains(b)) return;
 
         // Papan catatan penuh: tidak bisa menambah bahan lagi
@@ -628,6 +706,15 @@ public class GameManager : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.PutarSuaraKlik();
     }
 
+    // Klik langsung salah satu slot papan catatan untuk menghapus bahan di slot tersebut
+    public void HapusBahanDiSlot(int indeks)
+    {
+        if (!pelangganMenunggu || indeks < 0 || indeks >= dipilih.Count) return;
+        dipilih.RemoveAt(indeks);
+        UpdateDaftar();
+        if (AudioManager.Instance != null) AudioManager.Instance.PutarSuaraKlik();
+    }
+
     // Tombol "Racik & Sajikan"
     public void Sajikan()
     {
@@ -637,7 +724,64 @@ public class GameManager : MonoBehaviour
             AudioManager.Instance.PutarSFX(AudioManager.Instance.sfxSajikan);
 
         char grade = GradeCalculator.Hitung(resepAktif, dipilih, semuaResep);
+
+        // Kurangi stok setiap bahan yang dipakai & cek notifikasi kehabisan bahan
+        List<string> namaHabis = null;
+        List<string> namaMenipis = null;
+        if (BahanManager.Instance != null)
+        {
+            foreach (var b in dipilih)
+            {
+                if (b == null) continue;
+                int sisa = BahanManager.Instance.KurangiStok(b, 1);
+                string namaRapi = b.id.Replace('_', ' ');
+                if (sisa <= 0)
+                {
+                    if (namaHabis == null) namaHabis = new List<string>();
+                    if (!namaHabis.Contains(namaRapi)) namaHabis.Add(namaRapi);
+                }
+                else if (sisa <= 2)
+                {
+                    if (namaMenipis == null) namaMenipis = new List<string>();
+                    if (!namaMenipis.Contains(namaRapi)) namaMenipis.Add($"{namaRapi} ({sisa})");
+                }
+            }
+        }
+
         Selesai(grade, false);
+
+        if ((namaHabis != null || namaMenipis != null) && (panelNotifLevel == null || !panelNotifLevel.activeSelf))
+        {
+            TampilkanNotifStok(namaHabis, namaMenipis);
+        }
+    }
+
+    void TampilkanNotifStok(List<string> namaHabis, List<string> namaMenipis)
+    {
+        if (panelNotifLevel == null || teksNotifLevel == null) return;
+
+        if (imgNotifLevel != null && spriteNotifBiasa != null)
+        {
+            imgNotifLevel.sprite = spriteNotifBiasa;
+            imgNotifLevel.color = Color.white;
+        }
+
+        if (namaHabis != null && namaHabis.Count > 0)
+        {
+            teksNotifLevel.text = $"<color=#B02A2A><b>Stok Habis:</b></color> {string.Join(", ", namaHabis)}! Isi ulang di menu Bahan.";
+        }
+        else if (namaMenipis != null && namaMenipis.Count > 0)
+        {
+            teksNotifLevel.text = $"<b>Stok Menipis:</b> {string.Join(", ", namaMenipis)}";
+        }
+        else
+        {
+            return;
+        }
+
+        panelNotifLevel.SetActive(true);
+        CancelInvoke(nameof(SembunyikanNotifLevel));
+        Invoke(nameof(SembunyikanNotifLevel), 3.5f);
     }
 
     // =====================================================================
@@ -739,6 +883,9 @@ public class GameManager : MonoBehaviour
         UpdateBar();
         UpdateHUD();
 
+        if (!habisWaktu && TugasManager.Instance != null)
+            TugasManager.Instance.CatatSajian(resepAktif, grade, racikanBerhasil, ProgresTimerPelanggan);
+
         TampilkanHasil(habisWaktu
             ? "<b><color=#C0392B>Waktu habis!</color></b>"
             : FormatHasilGrade(grade, resepAktif.namaMinuman, bayaran, racikanBerhasil));
@@ -826,6 +973,8 @@ public class GameManager : MonoBehaviour
 
         bool tercapai = baikHariIni >= targetHariIni;
         hariGagalBerturut = tercapai ? 0 : hariGagalBerturut + 1;
+        if (TugasManager.Instance != null)
+            TugasManager.Instance.CatatAkhirHari(tercapai);
 
         // Hadiah: EXP dan uang sudah terakumulasi instan per pelanggan
         int expHari = expDidapatHariIni;
@@ -837,9 +986,7 @@ public class GameManager : MonoBehaviour
         // Kalah: gagal target berturut-turut
         if (hariGagalBerturut >= maxHariGagalBerturut)
         {
-            TampilkanRekap("Game Over",
-                "Target harian gagal " + maxHariGagalBerturut + " hari berturut-turut.\n\n" + ringkasan,
-                "Main Lagi", AksiLanjut.MainLagi);
+            Kalah("Target harian gagal " + maxHariGagalBerturut + " hari berturut-turut.");
             return;
         }
 
@@ -847,7 +994,18 @@ public class GameManager : MonoBehaviour
         if (!modeEndless && hariKe >= JumlahHari)
         {
             bool menang = reputasi >= reputasiMenang && kesehatan >= kesehatanMenang;
-            if (menang)
+            int bintang = HitungBintangToko();
+            if (menang && bintang >= 5 && Application.CanStreamedLevelBeLoaded("GoodEnding"))
+            {
+                CancelInvoke();
+                pelangganMenunggu = false;
+                sedangMemprosesPesanan = false;
+                SaveSystem.Hapus();
+                AlurGoodEnding.Catat(hariKe, reputasi, kesehatan, bintang, false,
+                    SceneManager.GetActiveScene().name, "MainMenu");
+                SceneManager.LoadScene("GoodEnding");
+            }
+            else if (menang)
             {
                 TampilkanRekap("Kamu Menang!",
                     "Kedaimu sehat dan terpercaya. Dinas Kesehatan memberi sertifikat!\n\n" + ringkasan,
@@ -855,14 +1013,37 @@ public class GameManager : MonoBehaviour
             }
             else
             {
-                TampilkanRekap("Game Over",
-                    "Semua hari selesai, tapi syarat belum terpenuhi: reputasi minimal " +
-                    reputasiMenang + " dan kesehatan minimal " + kesehatanMenang + ".\n\n" + ringkasan,
-                    "Main Lagi", AksiLanjut.MainLagi);
+                Kalah("Semua hari selesai, tapi syarat belum terpenuhi: reputasi minimal " +
+                      reputasiMenang + " dan kesehatan minimal " + kesehatanMenang + ".");
             }
             return;
         }
 
+        // Kondisi Menang Mode Endless: reputasi >= 60, kesehatan >= 55 & 5 Bintang penuh
+        if (modeEndless && !sudahMenangEndless &&
+            reputasi >= reputasiMenang && kesehatan >= kesehatanMenang && HitungBintangToko() >= 5)
+        {
+            sudahMenangEndless = true;
+            SimpanProgresHariBerikutnya();
+            if (Application.CanStreamedLevelBeLoaded("GoodEnding"))
+            {
+                CancelInvoke();
+                pelangganMenunggu = false;
+                sedangMemprosesPesanan = false;
+                AlurGoodEnding.Catat(hariKe, reputasi, kesehatan, 5, true,
+                    SceneManager.GetActiveScene().name, "MainMenu");
+                SceneManager.LoadScene("GoodEnding");
+            }
+            else
+            {
+                TampilkanRekap("Kamu Menang! (5 Bintang)",
+                    "Selamat! Reputasi dan kesehatan kedaimu mencapai 5 Bintang. Dinas Kesehatan memberi sertifikat Kedai Sehat!\n\n" + ringkasan,
+                    "Lanjut Main", AksiLanjut.HariBerikutnya);
+            }
+            return;
+        }
+
+        SimpanProgresHariBerikutnya();
         TampilkanRekap("Hari " + hariKe + " Selesai", ringkasan,
             "Hari Berikutnya", AksiLanjut.HariBerikutnya);
     }
@@ -870,6 +1051,19 @@ public class GameManager : MonoBehaviour
     void Kalah(string alasan)
     {
         hariSedangBerjalan = false;
+        pelangganMenunggu = false;
+        sedangMemprosesPesanan = false;
+        CancelInvoke();
+
+        if (Application.CanStreamedLevelBeLoaded("BadEnding"))
+        {
+            SaveSystem.Hapus();
+            AlurBadEnding.Catat(alasan, hariKe, reputasi, kesehatan,
+                SceneManager.GetActiveScene().name, "MainMenu");
+            SceneManager.LoadScene("BadEnding");
+            return;
+        }
+
         string ringkasan = BuatRingkasan("(hari belum selesai)", 0, 0);
         TampilkanRekap("Game Over", alasan + "\n\n" + ringkasan, "Main Lagi", AksiLanjut.MainLagi);
     }
@@ -967,6 +1161,7 @@ public class GameManager : MonoBehaviour
         sb.AppendLine();
         sb.AppendLine("Kesehatan toko: " + kesehatan.ToString("0.0"));
         sb.AppendLine("Reputasi toko: " + reputasi.ToString("0.0"));
+        sb.AppendLine("Rating Kedai: " + HitungBintangToko() + "/5 Bintang");
 
         if (expHari > 0 || uangHari > 0)
         {
@@ -1001,6 +1196,54 @@ public class GameManager : MonoBehaviour
 
         if (barKesehatan != null) barKesehatan.value = kesehatan / 100f;
         if (barReputasi != null) barReputasi.value = reputasi / 100f;
+
+        UpdateBintangToko();
+    }
+
+    public int HitungBintangToko()
+    {
+        float terendah = Mathf.Min(kesehatan, reputasi);
+        if (terendah >= batasMenangBintang5) return 5;
+        float langkah = Mathf.Max(1f, (batasMenangBintang5 - 25f) / 5f);
+        return Mathf.Clamp(Mathf.FloorToInt((terendah - 25f) / langkah), 0, 4);
+    }
+
+    public void UpdateBintangToko()
+    {
+        if ((ikonBintangToko == null || ikonBintangToko.Length == 0) && panelHUD != null)
+        {
+            var existing = panelHUD.transform.Find("BarBintangToko");
+            if (existing != null)
+            {
+                var imgs = existing.GetComponentsInChildren<Image>(true);
+                if (imgs.Length == 6)
+                {
+                    ikonBintangToko = new Image[5];
+                    System.Array.Copy(imgs, 1, ikonBintangToko, 0, 5);
+                }
+            }
+        }
+        if (ikonBintangToko == null || ikonBintangToko.Length == 0) return;
+
+        int bintang = Application.isPlaying
+            ? HitungBintangToko()
+            : Mathf.Clamp(Mathf.FloorToInt((Mathf.Min(kesehatanAwal, reputasiAwal) - 25f) / Mathf.Max(1f, (batasMenangBintang5 - 25f) / 5f)), 0, 4);
+        for (int i = 0; i < ikonBintangToko.Length; i++)
+        {
+            if (ikonBintangToko[i] == null) continue;
+            bool aktif = i < bintang;
+            if (spriteBintangPenuh != null && spriteBintangKosong != null)
+            {
+                ikonBintangToko[i].sprite = aktif ? spriteBintangPenuh : spriteBintangKosong;
+                ikonBintangToko[i].color = Color.white;
+            }
+            else
+            {
+                ikonBintangToko[i].color = aktif
+                    ? new Color(1f, 0.84f, 0.22f, 1f)
+                    : new Color(0.35f, 0.28f, 0.20f, 0.55f);
+            }
+        }
     }
 
     void UpdateBarNPC()
@@ -1024,13 +1267,13 @@ public class GameManager : MonoBehaviour
 
         if (badgeTechTree != null)
         {
-            bool siapBeli = BahanManager.Instance != null && BahanManager.Instance.AdaBahanSiapBeli(level, uang);
+            bool siapBeli = BahanManager.Instance != null &&
+                            (BahanManager.Instance.AdaBahanSiapBeli(level, uang) || BahanManager.Instance.AdaBahanStokHabis());
             badgeTechTree.SetActive(siapBeli);
         }
 
         if (teksTarget != null)
-            teksTarget.text = "Target: " + baikHariIni + "/" + targetHariIni + "\n" +
-                              "<size=70%>Pelanggan: " + sudahDatang + "</size>";
+            teksTarget.text = $"Target: {baikHariIni}/{targetHariIni}  |  <size=85%>Pelanggan: {sudahDatang}</size>";
 
         if (teksUangKasir != null)
             teksUangKasir.text = "Rp " + uang.ToString("N0");
@@ -1191,6 +1434,9 @@ public class GameManager : MonoBehaviour
                 ? "Pilih bahan..."
                 : string.Join(", ", dipilih.ConvertAll(x => x.id.Replace('_', ' ')));
         }
+
+        if (dapurUI != null)
+            dapurUI.PerbaruiVisualRacikan(dipilih);
     }
 
     // =====================================================================
@@ -1236,9 +1482,9 @@ public class GameManager : MonoBehaviour
 
         if (gambarPelanggan == null) return;
 
-        // JIKA HARI TERAKHIR & MENDEKATI JAM TUTUP (>= 19.30): Petugas Dinkes datang menginspeksi!
+        // DI AKHIR PEKAN (Hari ke-7, 14, 21, ...) & MENDEKATI JAM TUTUP (>= 19.30): Petugas Dinkes datang menginspeksi!
         float progresHari = Mathf.Clamp01(timerHariBerjalan / durasiHariDetik);
-        if (!dinkesSudahDatang && hariKe >= JumlahHari && progresHari >= 0.85f && spritePetugasDinkes != null)
+        if (!dinkesSudahDatang && JumlahHari > 0 && hariKe % JumlahHari == 0 && progresHari >= 0.85f && spritePetugasDinkes != null)
         {
             dinkesSudahDatang = true;
             gambarPelanggan.sprite = spritePetugasDinkes;
@@ -1302,13 +1548,7 @@ public class GameManager : MonoBehaviour
         uang -= harga;
         punyaUpgradeTimer = true;
 
-        // Pembelian terjadi SETELAH hari selesai: checkpoint harus menunjuk awal hari berikutnya,
-        // kalau tidak, resume akan mengulang hari yang sama dengan hadiahnya sudah tersimpan.
-        // Pembelian hanya diizinkan di rekap "Hari Berikutnya"; saat Game Over / Menang save sudah dihapus.
-        int hariAsli = hariKe;
-        hariKe = modeEndless ? (hariKe + 1) : Mathf.Min(hariKe + 1, JumlahHari);
-        SimpanProgres();
-        hariKe = hariAsli;
+        SimpanProgresHariBerikutnya();
 
         UpdateHUD();
         RefreshTeksRekap();
@@ -1316,7 +1556,19 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Menyimpan checkpoint untuk awal hari berikutnya saat pemain masih berada di layar Rekap.
+    /// </summary>
+    void SimpanProgresHariBerikutnya()
+    {
+        int hariAsli = hariKe;
+        hariKe = modeEndless ? (hariKe + 1) : Mathf.Min(hariKe + 1, JumlahHari);
+        SimpanProgres();
+        hariKe = hariAsli;
+    }
+
+    /// <summary>
     /// Membeli/membuka bahan baru dari panel Tech Tree menggunakan uang toko.
+    /// Progres tidak disimpan di tengah hari agar checkpoint tetap konsisten di awal hari (MulaiHari).
     /// </summary>
     public bool BeliBahan(BahanData bahan)
     {
@@ -1325,9 +1577,57 @@ public class GameManager : MonoBehaviour
 
         uang -= bahan.hargaBeli;
         BahanManager.Instance.BukaBahan(bahan);
+        if (TugasManager.Instance != null)
+            TugasManager.Instance.CatatAktivitasBahan();
 
-        SimpanProgres();
         UpdateHUD();
         return true;
+    }
+
+    /// <summary>
+    /// Memberikan hadiah dari klaim Tugas Harian atau Mingguan.
+    /// </summary>
+    public void BeriHadiahTugas(int tambahUang, int tambahExp, float tambahRep, float tambahKes)
+    {
+        if (tambahUang > 0) uang += tambahUang;
+        if (tambahExp > 0) TambahExp(tambahExp);
+        if (tambahRep > 0f) reputasi += tambahRep;
+        if (tambahKes > 0f) kesehatan += tambahKes;
+        UpdateBar();
+        UpdateHUD();
+    }
+
+    /// <summary>
+    /// Mengisi ulang stok bahan yang sudah dimiliki menggunakan uang toko.
+    /// Jika terjadi kebuntuan (semua resep habis stok dan uang kurang), berikan bantuan darurat gratis.
+    /// </summary>
+    public bool RestockBahan(BahanData bahan)
+    {
+        if (bahan == null || BahanManager.Instance == null) return false;
+        if (!BahanManager.Instance.SudahDibeli(bahan)) return false;
+
+        int stokSekarang = BahanManager.Instance.AmbilStok(bahan);
+        if (stokSekarang >= Mathf.Max(1, bahan.stokMaks)) return false;
+
+        int biaya = bahan.HargaRestockEfektif;
+        if (uang >= biaya)
+        {
+            uang -= biaya;
+            BahanManager.Instance.TambahStok(bahan, Mathf.Max(1, bahan.jumlahPerRestock));
+            if (TugasManager.Instance != null)
+                TugasManager.Instance.CatatAktivitasBahan();
+            UpdateHUD();
+            return true;
+        }
+
+        // Pengaman anti-deadlock: jika stok 0 dan tidak ada satu pun resep yang bisa diracik serta uang kurang
+        if (stokSekarang <= 0 && BahanManager.Instance.AmbilResepAdaStok(semuaResep).Count == 0)
+        {
+            BahanManager.Instance.TambahStok(bahan, 5);
+            UpdateHUD();
+            return true;
+        }
+
+        return false;
     }
 }

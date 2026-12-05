@@ -61,7 +61,7 @@ public class KartuSlotUI : MonoBehaviour
 
             if (teksUangDanResep != null)
             {
-                string infoResep = data.resepTerbuka > 0 ? $"   •   Resep: {data.resepTerbuka}/20" : "";
+                string infoResep = data.resepTerbuka > 0 ? $"   •   Resep: {data.resepTerbuka}/32" : "";
                 teksUangDanResep.text = $"Uang: Rp {data.uang:N0}{infoResep}";
             }
 

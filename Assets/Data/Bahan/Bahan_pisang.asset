@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cc5120f8be7a1345aec2bf166805cd8, type: 3}
+  m_Name: Bahan_pisang
+  m_EditorClassIdentifier: Assembly-CSharp::BahanData
+  id: pisang
+  ikon: {fileID: -9223277146208604478, guid: c8ae7cb854d426244b84bc9bb35a1f36, type: 3}
+  levelMinimum: 50
+  hargaBeli: 13000
+  tersediaDiAwal: 0
+  stokAwal: 10
+  stokMaks: 30
+  jumlahPerRestock: 10
+  hargaRestock: 4500

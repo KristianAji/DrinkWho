@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_CincauArenMilk
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Cincau Aren Milk
+  gambarMinuman: {fileID: -7951140302111097715, guid: eebfbe2c3593b6049ab564f35798dd31, type: 3}
+  gradeKesehatan: 2
+  bahanWajib:
+  - {fileID: 11400000, guid: cb2ca0eddffa6c049b90167ff2895ffb, type: 2}
+  - {fileID: 11400000, guid: 58728069a9fab25469ed4edc623cca1d, type: 2}
+  - {fileID: 11400000, guid: b046bef242396a84ab20d1729d52875c, type: 2}
+  - {fileID: 11400000, guid: 7ee350472c8b4d542a672962754aec28, type: 2}
+  hintMudah: Pesankan susu segar dingin dengan gula aren dan topping cincau.
+  hintSedang: Aku mau susu dingin pakai pemanis tradisional cokelat, tapi toppingnya pakai jeli hitam kenyal.
+  hintSulit: Minuman susu dingin lokal bernuansa karamel tradisional dengan potongan jeli herbal hitam.
+  manfaatKesehatan: Cincau mengandung serat alami yang baik untuk pencernaan dan lebih ringan dibanding boba tinggi pati.

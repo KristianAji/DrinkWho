@@ -15,8 +15,9 @@ public class BahanManager : MonoBehaviour
     public List<BahanData> semuaBahan = new List<BahanData>();
 
     private readonly HashSet<string> bahanTerbuka = new HashSet<string>();
+    private readonly Dictionary<string, int> stokBahan = new Dictionary<string, int>();
 
-    // Dipanggil setiap kali ada bahan baru yang terbuka atau data dimuat
+    // Dipanggil setiap kali ada bahan baru yang terbuka, stok berubah, atau data dimuat
     public event Action OnBahanBerubah;
 
     void Awake()
@@ -84,29 +85,34 @@ public class BahanManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Mengembalikan daftar bahan ke kondisi awal (hanya Tier 0 / tersediaDiAwal).
+    /// Mengembalikan daftar bahan ke kondisi awal (hanya Tier 0 / tersediaDiAwal) dengan stok awal.
     /// </summary>
     public void ResetKeAwal()
     {
         PastikanDaftarBahanTerisi();
         bahanTerbuka.Clear();
+        stokBahan.Clear();
 
         foreach (var b in semuaBahan)
         {
             if (b != null && b.tersediaDiAwal && !string.IsNullOrEmpty(b.id))
+            {
                 bahanTerbuka.Add(b.id);
+                stokBahan[b.id] = Mathf.Max(1, b.stokAwal);
+            }
         }
 
         OnBahanBerubah?.Invoke();
     }
 
     /// <summary>
-    /// Memuat daftar ID bahan dari SaveSystem (tetap memastikan Tier 0 selalu terbuka).
+    /// Memuat daftar ID bahan dan stok dari SaveSystem (tetap memastikan Tier 0 selalu terbuka).
     /// </summary>
-    public void MuatDariSave(List<string> daftarId)
+    public void MuatDariSave(List<string> daftarId, List<EntriStokBahan> daftarStok = null)
     {
         PastikanDaftarBahanTerisi();
         bahanTerbuka.Clear();
+        stokBahan.Clear();
 
         foreach (var b in semuaBahan)
         {
@@ -123,7 +129,35 @@ public class BahanManager : MonoBehaviour
             }
         }
 
+        if (daftarStok != null)
+        {
+            foreach (var entri in daftarStok)
+            {
+                if (entri != null && !string.IsNullOrEmpty(entri.id))
+                    stokBahan[entri.id] = Mathf.Max(0, entri.stok);
+            }
+        }
+
+        // Pastikan semua bahan yang terbuka memiliki entri stok (kompatibel dengan save lama)
+        foreach (var id in bahanTerbuka)
+        {
+            if (!stokBahan.ContainsKey(id))
+            {
+                var data = CariBahan(id);
+                stokBahan[id] = data != null ? Mathf.Max(1, data.stokAwal) : 10;
+            }
+        }
+
         OnBahanBerubah?.Invoke();
+    }
+
+    BahanData CariBahan(string id)
+    {
+        foreach (var b in semuaBahan)
+        {
+            if (b != null && b.id == id) return b;
+        }
+        return null;
     }
 
     /// <summary>
@@ -132,6 +166,19 @@ public class BahanManager : MonoBehaviour
     public List<string> EksporUntukSave()
     {
         return new List<string>(bahanTerbuka);
+    }
+
+    /// <summary>
+    /// Mengambil daftar stok bahan untuk disimpan ke JSON.
+    /// </summary>
+    public List<EntriStokBahan> EksporStokUntukSave()
+    {
+        var hasil = new List<EntriStokBahan>();
+        foreach (var kv in stokBahan)
+        {
+            hasil.Add(new EntriStokBahan { id = kv.Key, stok = kv.Value });
+        }
+        return hasil;
     }
 
     public bool SudahDibeli(BahanData b)
@@ -156,8 +203,83 @@ public class BahanManager : MonoBehaviour
     public void BukaBahan(BahanData b)
     {
         if (b == null || string.IsNullOrEmpty(b.id)) return;
-        if (bahanTerbuka.Add(b.id))
+        bool baru = bahanTerbuka.Add(b.id);
+        if (!stokBahan.ContainsKey(b.id))
+            stokBahan[b.id] = Mathf.Max(1, b.stokAwal);
+        if (baru)
             OnBahanBerubah?.Invoke();
+    }
+
+    public int AmbilStok(BahanData b)
+    {
+        return b != null ? AmbilStok(b.id) : 0;
+    }
+
+    public int AmbilStok(string id)
+    {
+        if (string.IsNullOrEmpty(id) || !SudahDibeli(id)) return 0;
+        return stokBahan.TryGetValue(id, out int s) ? s : 0;
+    }
+
+    public bool AdaStok(BahanData b)
+    {
+        return SudahDibeli(b) && AmbilStok(b) > 0;
+    }
+
+    public int KurangiStok(BahanData b, int jumlah = 1)
+    {
+        if (b == null || string.IsNullOrEmpty(b.id) || !SudahDibeli(b.id)) return 0;
+        int baru = Mathf.Max(0, AmbilStok(b.id) - Mathf.Max(1, jumlah));
+        stokBahan[b.id] = baru;
+        OnBahanBerubah?.Invoke();
+        return baru;
+    }
+
+    public bool BisaRestock(BahanData b, int uangToko)
+    {
+        if (b == null || !SudahDibeli(b)) return false;
+        return AmbilStok(b) < Mathf.Max(1, b.stokMaks) && uangToko >= b.HargaRestockEfektif;
+    }
+
+    public void TambahStok(BahanData b, int jumlah)
+    {
+        if (b == null || string.IsNullOrEmpty(b.id) || !SudahDibeli(b.id)) return;
+        int maks = Mathf.Max(1, b.stokMaks);
+        stokBahan[b.id] = Mathf.Clamp(AmbilStok(b.id) + Mathf.Max(1, jumlah), 0, maks);
+        OnBahanBerubah?.Invoke();
+    }
+
+    public bool AdaBahanStokHabis()
+    {
+        foreach (var b in semuaBahan)
+        {
+            if (b != null && SudahDibeli(b) && AmbilStok(b) <= 0)
+                return true;
+        }
+        return false;
+    }
+
+    public bool ApakahResepAdaStok(ResepData resep)
+    {
+        if (!ApakahResepTersedia(resep)) return false;
+        foreach (var b in resep.bahanWajib)
+        {
+            if (b == null || !AdaStok(b)) return false;
+        }
+        return true;
+    }
+
+    public List<ResepData> AmbilResepAdaStok(List<ResepData> daftarSemuaResep)
+    {
+        var hasil = new List<ResepData>();
+        if (daftarSemuaResep == null) return hasil;
+
+        foreach (var r in daftarSemuaResep)
+        {
+            if (ApakahResepAdaStok(r))
+                hasil.Add(r);
+        }
+        return hasil;
     }
 
     /// <summary>

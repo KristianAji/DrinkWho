@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_GingerLemonTea
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Ginger Lemon Tea
+  gambarMinuman: {fileID: 4322182715900584007, guid: 57557506cd29a864eb1980ddd23af86e, type: 3}
+  gradeKesehatan: 0
+  bahanWajib:
+  - {fileID: 11400000, guid: 26fe135dd081a41479bf294cc87030ee, type: 2}
+  - {fileID: 11400000, guid: 9d9251a898183584c88e071e2bb4552f, type: 2}
+  - {fileID: 11400000, guid: c149889a0c987c64d985fceb337aa7f6, type: 2}
+  - {fileID: 11400000, guid: e264ac3b5e31be44599e31c56a93ce13, type: 2}
+  hintMudah: Tolong racikkan teh hangat pakai jahe dan irisan lemon.
+  hintSedang: Cuaca agak dingin, aku mau teh yang ada rasa pedas hangatnya plus segarnya irisan lemon.
+  hintSulit: "Seduhan hangat tanpa gula\u2014perpaduan daun seduh, rimpang pedas, dan potongan buah kuning asam."
+  manfaatKesehatan: Antioksidan teh, vitamin C lemon, dan gingerol jahe membantu menjaga daya tahan tubuh.

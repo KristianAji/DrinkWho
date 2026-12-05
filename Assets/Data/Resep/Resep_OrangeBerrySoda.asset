@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_OrangeBerrySoda
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Orange Berry Soda
+  gambarMinuman: {fileID: -124883172992661836, guid: 4a905bc15a6f1eb43a17726cf12d22eb, type: 3}
+  gradeKesehatan: 2
+  bahanWajib:
+  - {fileID: 11400000, guid: 8ebe447e4bcf13e42bc91a5557ca28a8, type: 2}
+  - {fileID: 11400000, guid: cef4d79881ff460438d80acd0dede5ae, type: 2}
+  - {fileID: 11400000, guid: 72c01c333828a1e4a975ce25b4954b51, type: 2}
+  - {fileID: 11400000, guid: 7ee350472c8b4d542a672962754aec28, type: 2}
+  hintMudah: Aku mau minuman soda dingin rasa jus jeruk campur stroberi.
+  hintSedang: Pengen yang berdesis segar dengan rasa buah sitrus oranye dan buah merah beri pakai es.
+  hintSulit: 'Minuman berkarbonasi warna cerah gabungan dua buah segar: satu sitrus oranye dan satu beri merah.'
+  manfaatKesehatan: Mengandung vitamin C dari jeruk dan stroberi, tetapi minuman berkarbonasi sebaiknya tidak terlalu sering.

@@ -2,6 +2,21 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+[System.Serializable]
+public class EntriStokBahan
+{
+    public string id;
+    public int stok;
+}
+
+[System.Serializable]
+public class EntriTugasSimpan
+{
+    public string id;
+    public int progres;
+    public bool sudahDiklaim;
+}
+
 /// <summary>
 /// Struktur data yang disimpan ke file JSON per slot.
 /// </summary>
@@ -22,6 +37,19 @@ public class DataSimpan
     // --- Tambahan Tech Tree & Level ---
     public int level = 1;
     public List<string> bahanDibeli = new List<string>();
+
+    // --- Tambahan Sistem Stok Bahan ---
+    public List<EntriStokBahan> stokBahan = new List<EntriStokBahan>();
+
+    // --- Status Menang Mode Endless ---
+    public bool sudahMenangEndless = false;
+
+    // --- Sistem Tugas Harian & Mingguan ---
+    public int hariTugasTerakhir = 0;
+    public int mingguTugasTerakhir = 0;
+    public List<EntriTugasSimpan> tugasHarian = new List<EntriTugasSimpan>();
+    public List<EntriTugasSimpan> tugasMingguan = new List<EntriTugasSimpan>();
+    public List<string> resepUnikHariIni = new List<string>();
 }
 
 /// <summary>
@@ -179,6 +207,10 @@ public static class SaveSystem
             {
                 if (data.level < 1) data.level = 1;
                 if (data.bahanDibeli == null) data.bahanDibeli = new List<string>();
+                if (data.stokBahan == null) data.stokBahan = new List<EntriStokBahan>();
+                if (data.tugasHarian == null) data.tugasHarian = new List<EntriTugasSimpan>();
+                if (data.tugasMingguan == null) data.tugasMingguan = new List<EntriTugasSimpan>();
+                if (data.resepUnikHariIni == null) data.resepUnikHariIni = new List<string>();
             }
             return data != null;
         }

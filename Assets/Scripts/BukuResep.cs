@@ -65,12 +65,24 @@ public class BukuResep : MonoBehaviour
 
     void OnDisable()
     {
-        Time.timeScale = 1f;
+        PulihkanTimeScale();
     }
 
     void OnDestroy()
     {
-        Time.timeScale = 1f;
+        if (Instance == this) Instance = null;
+        PulihkanTimeScale();
+    }
+
+    void PulihkanTimeScale()
+    {
+        bool techTreeMasihBuka = TechTreeUI.Instance != null &&
+                                 TechTreeUI.Instance.panelTechTree != null &&
+                                 TechTreeUI.Instance.panelTechTree.activeSelf;
+        var pause = FindAnyObjectByType<PauseManager>();
+        bool pauseMasihBuka = pause != null && pause.panelPause != null && pause.panelPause.activeSelf;
+        bool tugasMasihBuka = TugasUI.Instance != null && TugasUI.Instance.SedangTerbuka;
+        Time.timeScale = (techTreeMasihBuka || pauseMasihBuka || tugasMasihBuka) ? 0f : 1f;
     }
 
     // =====================================================================
@@ -106,15 +118,28 @@ public class BukuResep : MonoBehaviour
 
         Time.timeScale = 0f; // permainan berhenti sementara
 
+        PastikanCanvasDiAtas();
         panelBuku.transform.SetAsLastSibling();
         panelBuku.SetActive(true);
         Segarkan();
     }
 
+    void PastikanCanvasDiAtas()
+    {
+        if (panelBuku == null) return;
+        var c = panelBuku.GetComponent<Canvas>();
+        if (c == null) c = panelBuku.AddComponent<Canvas>();
+        c.overrideSorting = true;
+        c.sortingOrder = 50;
+
+        if (panelBuku.GetComponent<GraphicRaycaster>() == null)
+            panelBuku.AddComponent<GraphicRaycaster>();
+    }
+
     public void Tutup()
     {
-        Time.timeScale = 1f;
         if (panelBuku != null) panelBuku.SetActive(false);
+        PulihkanTimeScale();
     }
 
     public void Sebelum()
@@ -211,7 +236,7 @@ public class BukuResep : MonoBehaviour
 
         if (r.bahanWajib != null && r.bahanWajib.Count > 0 && daftarBahanLayout != null)
         {
-            daftarBahanLayout.spacing = r.bahanWajib.Count >= 4 ? 12f : 25f;
+            daftarBahanLayout.spacing = r.bahanWajib.Count >= 5 ? 4f : (r.bahanWajib.Count >= 4 ? 12f : 25f);
         }
 
         for (int i = 0; i < itemBahan.Length; i++)
@@ -320,13 +345,14 @@ public class BukuResep : MonoBehaviour
     void Ikat()
     {
         if (terikat) return;
-        terikat = true;
 
         if (panelBuku == null)
         {
             Debug.LogError("BukuResep: kolom Panel Buku belum diisi.");
             return;
         }
+
+        terikat = true;
 
         var hilang = new List<string>();
         Transform root = panelBuku.transform;
@@ -382,6 +408,12 @@ public class BukuResep : MonoBehaviour
             daftarBahanLayout = tBahan.GetComponent<HorizontalLayoutGroup>();
             var list = new List<Transform>();
             foreach (Transform anak in tBahan) list.Add(anak);
+            while (list.Count > 0 && list.Count < 5)
+            {
+                var ekstra = Instantiate(list[0].gameObject, tBahan, false);
+                ekstra.name = "ItemBahan" + (list.Count + 1);
+                list.Add(ekstra.transform);
+            }
             itemBahan = list.ToArray();
         }
 

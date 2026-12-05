@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3423348beb8b5d4bb44b6b9153fa29e, type: 3}
+  m_Name: Resep_CinnamonHoneyLatte
+  m_EditorClassIdentifier: Assembly-CSharp::ResepData
+  namaMinuman: Cinnamon Honey Latte
+  gambarMinuman: {fileID: -1581778395766005026, guid: a2b2955b7ce892c4b96b14e863267662, type: 3}
+  gradeKesehatan: 1
+  bahanWajib:
+  - {fileID: 11400000, guid: f8adb5550abc97b43967a8a3b57a669f, type: 2}
+  - {fileID: 11400000, guid: cb2ca0eddffa6c049b90167ff2895ffb, type: 2}
+  - {fileID: 11400000, guid: ffc9103d3bef25541844e6ddfd119603, type: 2}
+  - {fileID: 11400000, guid: 65f4226c418dd3f4c9cc0385c9c8d98f, type: 2}
+  hintMudah: Buatkan kopi susu hangat pakai kayu manis dan madu.
+  hintSedang: Aku mau latte hangat dengan aroma rempah kayu manis dan pemanis madu alami.
+  hintSulit: Kopi susu hangat beraroma rempah batang cokelat dengan pemanis nektar lebah.
+  manfaatKesehatan: Kayu manis memberi aroma hangat dan membantu menstabilkan gula darah dibanding sirup gula.
