@@ -207,7 +207,10 @@ public class BahanManager : MonoBehaviour
         if (!stokBahan.ContainsKey(b.id))
             stokBahan[b.id] = Mathf.Max(1, b.stokAwal);
         if (baru)
+        {
+            AchievementManager.TambahProgres("researcher", 1);
             OnBahanBerubah?.Invoke();
+        }
     }
 
     public int AmbilStok(BahanData b)

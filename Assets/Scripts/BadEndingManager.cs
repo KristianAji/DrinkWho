@@ -106,6 +106,7 @@ public class BadEndingManager : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+        AchievementManager.Buka("bad_ending");
 
         if (rtBarista != null) posAwalBarista = rtBarista.anchoredPosition;
         if (latarRect != null) skalaTargetLatar = latarRect.localScale;

@@ -171,6 +171,7 @@ public class GameManager : MonoBehaviour
     int exp;
     int uang;
     int uangDidapatHariIni;
+    int totalMinumanTerjual;
 
     public const int LEVEL_MAKS = 50;
     int level = 1;
@@ -334,6 +335,7 @@ public class GameManager : MonoBehaviour
         level = 1;
         exp = 0;
         uang = 0;
+        totalMinumanTerjual = 0;
         punyaUpgradeTimer = false;
         sudahMenangEndless = false;
 
@@ -866,6 +868,10 @@ public class GameManager : MonoBehaviour
 
             uang += bayaran;
             uangDidapatHariIni += bayaran;
+            totalMinumanTerjual++;
+            AchievementManager.TambahProgres("tycoon", bayaran);
+            if (grade == 'A' || grade == 'B')
+                AchievementManager.TambahProgres("healthy_drinks", 1);
 
             int expDapat = 0;
             if (grade == 'A') expDapat = 15;
@@ -976,6 +982,10 @@ public class GameManager : MonoBehaviour
         if (TugasManager.Instance != null)
             TugasManager.Instance.CatatAkhirHari(tercapai);
 
+        AchievementManager.Buka("first_day");
+        if (HitungBintangToko() >= 5)
+            AchievementManager.Buka("five_star");
+
         // Hadiah: EXP dan uang sudah terakumulasi instan per pelanggan
         int expHari = expDidapatHariIni;
         int uangHari = uangDidapatHariIni;
@@ -1002,7 +1012,7 @@ public class GameManager : MonoBehaviour
                 sedangMemprosesPesanan = false;
                 SaveSystem.Hapus();
                 AlurGoodEnding.Catat(hariKe, reputasi, kesehatan, bintang, false,
-                    SceneManager.GetActiveScene().name, "MainMenu");
+                    SceneManager.GetActiveScene().name, "MainMenu", uang, level, totalMinumanTerjual);
                 SceneManager.LoadScene("GoodEnding");
             }
             else if (menang)
@@ -1031,7 +1041,7 @@ public class GameManager : MonoBehaviour
                 pelangganMenunggu = false;
                 sedangMemprosesPesanan = false;
                 AlurGoodEnding.Catat(hariKe, reputasi, kesehatan, 5, true,
-                    SceneManager.GetActiveScene().name, "MainMenu");
+                    SceneManager.GetActiveScene().name, "MainMenu", uang, level, totalMinumanTerjual);
                 SceneManager.LoadScene("GoodEnding");
             }
             else
@@ -1547,6 +1557,25 @@ public class GameManager : MonoBehaviour
 
         uang -= harga;
         punyaUpgradeTimer = true;
+
+        SimpanProgresHariBerikutnya();
+
+        UpdateHUD();
+        RefreshTeksRekap();
+        return true;
+    }
+
+    public int HariKeSaatIni => hariKe;
+
+    /// <summary>
+    /// Memberikan bonus uang & reputasi dari kuis singkat edukasi SDGs di layar Rekap.
+    /// </summary>
+    public bool BeriBonusKuisSDG(int bonusUang = 2000, int bonusReputasi = 2)
+    {
+        if (!sedangDiRekap || aksiLanjut != AksiLanjut.HariBerikutnya) return false;
+
+        uang += bonusUang;
+        reputasi = Mathf.Clamp(reputasi + bonusReputasi, 0, 100);
 
         SimpanProgresHariBerikutnya();
 

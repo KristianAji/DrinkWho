@@ -18,11 +18,15 @@ public static class AlurGoodEnding
     public static float Kesehatan = 80f;
     public static int Bintang = 5;
     public static bool ModeEndless = true;
+    public static int Uang = 0;
+    public static int Level = 1;
+    public static int MinumanTerjual = 0;
     public static string SceneKembali = "Kasir";
     public static string SceneMenuUtama = "MainMenu";
 
     public static void Catat(int hari, float reputasi, float kesehatan, int bintang, bool modeEndless,
-                             string sceneKembali = "Kasir", string sceneMenuUtama = "MainMenu")
+                             string sceneKembali = "Kasir", string sceneMenuUtama = "MainMenu",
+                             int uang = 0, int level = 1, int minumanTerjual = 0)
     {
         AdaData = true;
         Hari = hari;
@@ -30,6 +34,9 @@ public static class AlurGoodEnding
         Kesehatan = kesehatan;
         Bintang = Mathf.Clamp(bintang, 1, 5);
         ModeEndless = modeEndless;
+        Uang = Mathf.Max(0, uang);
+        Level = Mathf.Max(1, level);
+        MinumanTerjual = Mathf.Max(0, minumanTerjual);
         SceneKembali = string.IsNullOrEmpty(sceneKembali) ? "Kasir" : sceneKembali;
         SceneMenuUtama = string.IsNullOrEmpty(sceneMenuUtama) ? "MainMenu" : sceneMenuUtama;
     }
@@ -80,6 +87,10 @@ public class GoodEndingManager : MonoBehaviour
     public GameObject panelAkhir;
     public CanvasGroup cgPanelAkhir;
     public TMP_Text teksRingkasanAkhir;
+    public TMP_Text teksStatHari;
+    public TMP_Text teksStatMinuman;
+    public TMP_Text teksStatUang;
+    public TMP_Text teksStatLevel;
     public TMP_Text teksTombolLanjut;
     public Button tombolLanjut;
     public Button tombolMenuUtama;
@@ -112,6 +123,7 @@ public class GoodEndingManager : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+        AchievementManager.Buka("good_ending");
 
         if (rtBarista != null) posAwalBarista = rtBarista.anchoredPosition;
         if (latarRect != null) skalaAwalLatar = latarRect.localScale;
@@ -381,15 +393,25 @@ public class GoodEndingManager : MonoBehaviour
         if (teksPetunjukTap != null) teksPetunjukTap.gameObject.SetActive(false);
         if (tombolLewati != null) tombolLewati.gameObject.SetActive(false);
 
+        int hari = AlurGoodEnding.AdaData ? AlurGoodEnding.Hari : 7;
+        int rep = Mathf.RoundToInt(AlurGoodEnding.AdaData ? AlurGoodEnding.Reputasi : 85f);
+        int kes = Mathf.RoundToInt(AlurGoodEnding.AdaData ? AlurGoodEnding.Kesehatan : 85f);
+        int uang = AlurGoodEnding.AdaData ? AlurGoodEnding.Uang : 0;
+        int lvl = AlurGoodEnding.AdaData ? AlurGoodEnding.Level : 1;
+        int terjual = AlurGoodEnding.AdaData ? AlurGoodEnding.MinumanTerjual : 0;
+        int bintang = AlurGoodEnding.AdaData ? AlurGoodEnding.Bintang : 5;
+
         if (teksRingkasanAkhir != null)
         {
-            int hari = AlurGoodEnding.AdaData ? AlurGoodEnding.Hari : 7;
-            int rep = Mathf.RoundToInt(AlurGoodEnding.AdaData ? AlurGoodEnding.Reputasi : 85f);
-            int kes = Mathf.RoundToInt(AlurGoodEnding.AdaData ? AlurGoodEnding.Kesehatan : 85f);
             teksRingkasanAkhir.text =
-                $"Hari Tercapai: <b>{hari}</b>   •   Reputasi: <b>{rep}%</b>   •   Kesehatan Toko: <b>{kes}%</b>\n" +
+                $"Reputasi: <b>{rep}%</b>   •   Kesehatan Toko: <b>{kes}%</b>\n" +
                 "<color=#2E7D4F><b>Sertifikat Kedai Sehat & Rating 5/5 Bintang Diraih!</b></color>";
         }
+
+        if (teksStatHari != null) teksStatHari.text = $"{hari} Hari";
+        if (teksStatMinuman != null) teksStatMinuman.text = $"{terjual} Gelas";
+        if (teksStatUang != null) teksStatUang.text = $"Rp {uang:N0}".Replace(',', '.');
+        if (teksStatLevel != null) teksStatLevel.text = $"Lv. {lvl} ({bintang}★)";
 
         if (teksTombolLanjut != null)
         {

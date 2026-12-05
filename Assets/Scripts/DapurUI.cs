@@ -31,6 +31,12 @@ public class DapurUI : MonoBehaviour
     public Image timerFill;
     public TMP_Text teksTimer;
 
+    [Header("Indikator Gizi & Kadar Gula")]
+    public Image bgStatusGizi;
+    public TMP_Text teksStatusGizi;
+    public Image barGulaFill;
+    public Image barGiziFill;
+
     private float targetFillCairan;
     private Color targetWarnaCairan = new Color(0.85f, 0.94f, 0.98f, 0.85f);
     private int jumlahBahanSebelumnya = -1;
@@ -248,7 +254,122 @@ public class DapurUI : MonoBehaviour
         }
 
         jumlahBahanSebelumnya = jumlah;
+        PerbaruiIndikatorGizi(dipilih);
         SegarkanSemuaTombolBahan();
+    }
+
+    void PerbaruiIndikatorGizi(IReadOnlyList<BahanData> dipilih)
+    {
+        if (bgStatusGizi == null && teksStatusGizi == null && barGulaFill == null && barGiziFill == null)
+            return;
+
+        if (dipilih == null || dipilih.Count == 0)
+        {
+            if (bgStatusGizi != null) bgStatusGizi.color = new Color(0.47f, 0.43f, 0.39f, 1f);
+            if (teksStatusGizi != null) teksStatusGizi.text = "PILIH BAHAN RACIKAN";
+            if (barGulaFill != null)
+            {
+                barGulaFill.fillAmount = 0f;
+                barGulaFill.color = new Color(0.24f, 0.68f, 0.42f, 1f);
+            }
+            if (barGiziFill != null) barGiziFill.fillAmount = 0f;
+            return;
+        }
+
+        int totalGula = 0;
+        int totalGizi = 0;
+        foreach (var b in dipilih)
+        {
+            if (b == null) continue;
+            SkorBahan(b.id, out int g, out int n);
+            totalGula += g;
+            totalGizi += n;
+        }
+
+        float pctGula = Mathf.Clamp01(totalGula / 100f);
+        float pctGizi = Mathf.Clamp01(totalGizi / 100f);
+
+        if (barGulaFill != null)
+        {
+            barGulaFill.fillAmount = pctGula;
+            if (pctGula < 0.35f)
+                barGulaFill.color = new Color(0.24f, 0.68f, 0.42f, 1f);
+            else if (pctGula < 0.65f)
+                barGulaFill.color = new Color(0.92f, 0.65f, 0.20f, 1f);
+            else
+                barGulaFill.color = new Color(0.86f, 0.27f, 0.22f, 1f);
+        }
+
+        if (barGiziFill != null)
+        {
+            barGiziFill.fillAmount = pctGizi;
+            barGiziFill.color = new Color(0.18f, 0.62f, 0.44f, 1f);
+        }
+
+        string status;
+        Color warnaBadge;
+        if (totalGula >= 60)
+        {
+            status = "TINGGI GULA!";
+            warnaBadge = new Color(0.78f, 0.25f, 0.21f, 1f);
+        }
+        else if (totalGizi >= 55)
+        {
+            status = "SEHAT & BERGIZI";
+            warnaBadge = new Color(0.18f, 0.54f, 0.36f, 1f);
+        }
+        else if (totalGula <= 25)
+        {
+            status = "ALAMI • RENDAH GULA";
+            warnaBadge = new Color(0.22f, 0.58f, 0.38f, 1f);
+        }
+        else
+        {
+            status = "MANIS SEIMBANG";
+            warnaBadge = new Color(0.86f, 0.56f, 0.16f, 1f);
+        }
+
+        if (bgStatusGizi != null) bgStatusGizi.color = warnaBadge;
+        if (teksStatusGizi != null) teksStatusGizi.text = status;
+    }
+
+    static void SkorBahan(string id, out int gula, out int gizi)
+    {
+        string key = string.IsNullOrEmpty(id) ? "" : id.Trim().ToLowerInvariant().Replace("_", " ");
+        switch (key)
+        {
+            case "gula":               gula = 42; gizi = 0;  return;
+            case "sirup caramel":      gula = 45; gizi = 0;  return;
+            case "boba":               gula = 35; gizi = 4;  return;
+            case "whipping cream":     gula = 28; gizi = 5;  return;
+            case "cheese foam":        gula = 22; gizi = 10; return;
+            case "air soda":           gula = 28; gizi = 0;  return;
+            case "coklat":             gula = 24; gizi = 14; return;
+            case "gula aren":          gula = 26; gizi = 10; return;
+            case "madu":               gula = 16; gizi = 22; return;
+            case "mangga":             gula = 18; gizi = 24; return;
+            case "pisang":             gula = 14; gizi = 24; return;
+            case "strawberry":         gula = 12; gizi = 26; return;
+            case "jus jeruk":          gula = 14; gizi = 26; return;
+            case "alpukat":            gula = 4;  gizi = 32; return;
+            case "chia seed":          gula = 0;  gizi = 34; return;
+            case "jahe":               gula = 0;  gizi = 32; return;
+            case "kayu manis":         gula = 2;  gizi = 24; return;
+            case "daun mint":          gula = 0;  gizi = 20; return;
+            case "air kelapa":         gula = 6;  gizi = 28; return;
+            case "air lemon":
+            case "irisan lemon":       gula = 2;  gizi = 24; return;
+            case "oat milk":           gula = 6;  gizi = 24; return;
+            case "fresh milk":         gula = 8;  gizi = 22; return;
+            case "yogurt":             gula = 10; gizi = 28; return;
+            case "matcha":             gula = 2;  gizi = 26; return;
+            case "cincau":             gula = 4;  gizi = 20; return;
+            case "teh":                gula = 0;  gizi = 16; return;
+            case "kopi":               gula = 0;  gizi = 12; return;
+            case "air":
+            case "es batu":            gula = 0;  gizi = 6;  return;
+            default:                   gula = 8;  gizi = 12; return;
+        }
     }
 
     void SiapkanKlikSlot()
